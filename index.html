@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài kiểm tra Tin học 10 – Kết nối tri thức với cuộc sống (Bài 16, 17, 18)</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kiểu dáng hiển thị mã nguồn Python nội tuyến */
+        .py-code {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            padding: 0.15rem 0.45rem;
+            border-radius: 0.375rem;
+            border: 1px solid #cbd5e1;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+        .option-card:hover .py-code {
+            background-color: #e0f2fe;
+            border-color: #7dd3fc;
+        }
+        /* Hiệu ứng xuất hiện mượt mà */
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-slide {
+            animation: fadeSlide 0.25s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-sky-50 via-teal-50/40 to-blue-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- HEADER CHÍNH -->
+    <header class="bg-gradient-to-r from-sky-800 via-teal-700 to-cyan-800 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <!-- Tiêu đề & Biểu tượng -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-inner shrink-0">
+                        <i class="fa-brands fa-python text-2xl text-amber-300"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-base sm:text-lg md:text-xl font-extrabold tracking-tight leading-snug">
+                                Bài kiểm tra Tin học 10 – Kết nối tri thức (Bài 16, 17, 18)
+                            </h1>
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 uppercase tracking-wide">
+                                Kiểm tra chính thức
+                            </span>
+                        </div>
+                        <p class="text-xs text-sky-100 mt-0.5">
+                            20 câu hỏi trắc nghiệm • Thời gian 20 phút • Tự động đồng bộ về Google Sheet Giáo viên
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Đồng hồ đếm ngược & Nút cấu hình Google Sheet Giáo viên -->
+                <div class="flex items-center justify-between sm:justify-end gap-2.5">
+                    <button onclick="openTeacherConfigModal()"
+                        class="px-3 py-2 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-table text-emerald-300"></i>
+                        <span>Mã Apps Script & Link GV</span>
+                        <span id="config-status-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+                    </button>
+
+                    <div class="flex items-center gap-2 bg-sky-950/55 px-3.5 py-2 rounded-2xl border border-white/15">
+                        <i id="timer-icon" class="fa-regular fa-clock text-amber-300 text-base"></i>
+                        <span class="text-xs text-sky-100 hidden sm:inline">Còn lại:</span>
+                        <span id="timer-display" class="font-mono font-extrabold text-base sm:text-lg tracking-wider text-white">20:00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CỔNG VÀO PHÒNG KIỂM TRA (BẮT BUỘC NHẬP HỌ TÊN & LỚP TRƯỚC KHI LÀM BÀI) -->
+    <section id="exam-entry-gate" class="flex-1 flex items-center justify-center px-4 py-8">
+        <div class="max-w-xl w-full bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-sky-100 animate-fade-slide">
+            <div class="text-center">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-600 to-teal-600 text-white flex items-center justify-center mx-auto shadow-lg shadow-sky-200">
+                    <i class="fa-solid fa-file-signature text-2xl"></i>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-4">
+                    Thông tin thí sinh dự kiểm tra
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+                    Vui lòng điền đầy đủ <strong>Họ và tên</strong> và <strong>Lớp</strong> trước khi bắt đầu. Kết quả sẽ được ghi tự động vào bảng <strong>KẾT QUẢ LÀM BÀI HỌC SINH</strong> của giáo viên.
+                </p>
+            </div>
+
+            <form onsubmit="startOfficialExam(event)" class="mt-6 space-y-4">
+                <div>
+                    <label for="gate-student-name" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Họ và tên học sinh <span class="text-rose-600">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-3.5 flex items-center text-sky-600">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </span>
+                        <input id="gate-student-name" type="text" required placeholder="Ví dụ: Nguyễn Văn An"
+                            class="w-full pl-10 pr-4 py-3 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-2xl focus:outline-none focus:border-sky-600 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="gate-student-class" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Lớp <span class="text-rose-600">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-3.5 flex items-center text-teal-600">
+                            <i class="fa-solid fa-school"></i>
+                        </span>
+                        <input id="gate-student-class" type="text" required placeholder="Ví dụ: 10A1"
+                            class="w-full pl-10 pr-4 py-3 text-sm font-semibold bg-slate-50 border border-slate-300 rounded-2xl focus:outline-none focus:border-teal-600 focus:bg-white transition">
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5">
+                        <i class="fa-solid fa-circle-info text-sky-600 mr-1"></i>
+                        Cột <strong>LỚP</strong> trên bảng điểm sẽ hiển thị lớp của bạn (kèm họ tên nếu giáo viên bật tùy chọn gộp tên).
+                    </p>
+                </div>
+
+                <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 text-xs text-slate-700 space-y-1.5">
+                    <div class="font-extrabold text-sky-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-shield-halved text-sky-600"></i> Quy định phòng kiểm tra:
+                    </div>
+                    <ul class="space-y-1 pl-4 list-disc text-slate-600">
+                        <li>Đề gồm <strong>20 câu trắc nghiệm</strong> (Bài 16, Bài 17, Bài 18 – Tin học 10 KNTT).</li>
+                        <li>Thời gian làm bài: <strong>20 phút</strong> (đồng hồ chạy liên tục, hết giờ tự động nộp).</li>
+                        <li>Trong khi làm bài không hiển thị gợi ý hay đáp án; chỉ xem kết quả sau khi nhấn <strong>Nộp bài</strong>.</li>
+                    </ul>
+                </div>
+
+                <button type="submit"
+                    class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-sky-200 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Bắt đầu làm bài kiểm tra</span>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- KHU VỰC LÀM BÀI & KẾT QUẢ (ẨN CHO ĐẾN KHI HỌC SINH BẮT ĐẦU) -->
+    <div id="exam-workspace" class="hidden flex-1 flex flex-col">
+        <!-- Thanh thông tin thí sinh đang dự thi -->
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+            <div class="bg-white rounded-2xl px-4 py-3 shadow-sm border border-sky-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
+                            <i class="fa-solid fa-user-graduate text-xs"></i>
+                        </span>
+                        <span class="text-slate-500">Thí sinh:</span>
+                        <strong id="active-student-name" class="text-slate-900">---</strong>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center">
+                            <i class="fa-solid fa-school text-xs"></i>
+                        </span>
+                        <span class="text-slate-500">Lớp:</span>
+                        <strong id="active-student-class" class="text-slate-900">---</strong>
+                    </div>
+                </div>
+                <div class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span>Đang trong thời gian làm bài</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- KHU VỰC NỘI DUNG CHÍNH -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+            <!-- BẢNG TỔNG KẾT KẾT QUẢ (HIỂN THỊ SAU KHI NỘP BÀI) -->
+            <section id="result-summary-section" class="hidden animate-fade-slide">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-sky-200 space-y-6">
+                    <!-- Hàng tiêu đề điểm số -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 pb-6">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+                                <i class="fa-solid fa-award"></i> Phiếu kết quả bài kiểm tra Tin học 10
+                            </span>
+                            <h2 id="res-student-heading" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+                                Kết quả bài làm học sinh
+                            </h2>
+                            <p id="res-time-taken" class="text-sm text-slate-500 mt-1"></p>
+                        </div>
+
+                        <!-- Khối điểm số & xếp hạng -->
+                        <div class="flex items-center gap-4 bg-gradient-to-r from-sky-700 to-teal-700 text-white p-5 rounded-2xl shadow-lg shrink-0">
+                            <div class="text-center pr-4 border-r border-white/25">
+                                <div class="text-xs uppercase tracking-wider text-sky-100 font-semibold">Điểm</div>
+                                <div id="res-score-10" class="text-3xl sm:text-4xl font-extrabold font-mono mt-0.5">0.0</div>
+                                <div class="text-[11px] text-sky-100">Thang điểm 10</div>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="text-sm font-semibold">
+                                    Số câu đúng: <span id="res-correct-count" class="font-mono font-extrabold text-amber-300 text-base">0/20</span>
+                                </div>
+                                <div class="text-sm font-semibold flex items-center gap-2">
+                                    <span>Xếp hạng:</span>
+                                    <span id="res-rank-badge" class="px-2.5 py-0.5 rounded-lg bg-white text-sky-950 font-extrabold text-xs">
+                                        Chưa xếp loại
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BẢNG MÔ PHỎNG DÒNG DỮ LIỆU GHI VÀO GOOGLE SHEET "KẾT QUẢ LÀM BÀI HỌC SINH" -->
+                    <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 sm:p-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-file-excel"></i>
+                                </span>
+                                <div>
+                                    <h3 class="text-sm font-extrabold text-emerald-950 uppercase tracking-wide">
+                                        Dữ liệu xuất sang Google Sheet: "KẾT QUẢ LÀM BÀI HỌC SINH"
+                                    </h3>
+                                    <p id="sheet-sync-status" class="text-xs font-semibold text-emerald-700 mt-0.5">
+                                        <i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang chuẩn bị dữ liệu gửi về Giáo viên...
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="retrySendToGoogleSheet()" id="btn-retry-sync"
+                                    class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                    <span>Gửi lại về Google Sheet</span>
+                                </button>
+                                <button onclick="downloadCsv5Cols()"
+                                    class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-download text-sky-600"></i>
+                                    <span>Tải file .CSV mẫu</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Bảng hiển thị đúng 5 cột A, B, C, D, E như ảnh mẫu -->
+                        <div class="overflow-x-auto bg-white rounded-xl border border-slate-300 shadow-xs">
+                            <table class="w-full text-left border-collapse font-sans text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-500 text-[11px] font-mono border-b border-slate-200">
+                                        <th class="py-1.5 px-3 border-r border-slate-200 w-16 text-center">Cột A</th>
+                                        <th class="py-1.5 px-3 border-r border-slate-200">Cột B</th>
+                                        <th class="py-1.5 px-3 border-r border-slate-200">Cột C</th>
+                                        <th class="py-1.5 px-3 border-r border-slate-200">Cột D</th>
+                                        <th class="py-1.5 px-3">Cột E</th>
+                                    </tr>
+                                    <tr class="bg-emerald-700 text-white font-extrabold">
+                                        <th class="py-2.5 px-3 border-r border-emerald-600 text-center">STT</th>
+                                        <th class="py-2.5 px-3 border-r border-emerald-600">LỚP</th>
+                                        <th class="py-2.5 px-3 border-r border-emerald-600">SỐ CÂU ĐÚNG</th>
+                                        <th class="py-2.5 px-3 border-r border-emerald-600">ĐIỂM</th>
+                                        <th class="py-2.5 px-3">XẾP HẠNG</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="font-semibold text-slate-900 bg-white">
+                                        <td id="sheet-cell-stt" class="py-3 px-3 border-r border-slate-200 text-center font-mono">1</td>
+                                        <td id="sheet-cell-lop" class="py-3 px-3 border-r border-slate-200">10A1</td>
+                                        <td id="sheet-cell-socau" class="py-3 px-3 border-r border-slate-200 font-mono">0/20</td>
+                                        <td id="sheet-cell-diem" class="py-3 px-3 border-r border-slate-200 font-mono font-extrabold text-sky-700">0.0</td>
+                                        <td id="sheet-cell-xephang" class="py-3 px-3 font-bold text-teal-800">---</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Thống kê chi tiết theo từng bài học (Bài 16, 17, 18) -->
+                    <div>
+                        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-sky-600"></i>
+                            Phân tích kết quả theo từng bài học
+                        </h3>
+                        <div id="lesson-breakdown-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Render bằng JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Thanh lọc xem lại bài làm sau khi nộp -->
+                    <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-bold text-slate-500">Xem lại bài làm:</span>
+                            <button onclick="setReviewFilter('all')" id="filter-all" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white">Tất cả (20)</button>
+                            <button onclick="setReviewFilter('wrong')" id="filter-wrong" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">Câu làm sai / bỏ trống</button>
+                            <button onclick="setReviewFilter('correct')" id="filter-correct" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Câu làm đúng</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LƯỚI CHÍNH: KHUNG CÂU HỎI (TRÁI) & BẢNG ĐIỀU HƯỚNG 20 CÂU (PHẢI) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- CỘT TRÁI (8 CỘT): NỘI DUNG CÂU HỎI HIỆN TẠI HOẶC DANH SÁCH XEM LẠI -->
+                <div class="lg:col-span-8 space-y-5">
+                    <!-- Khung hiển thị 1 câu hỏi khi đang làm bài -->
+                    <div id="single-question-container" class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200 animate-fade-slide">
+                        <!-- Thanh trên của thẻ câu hỏi -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <span id="q-number-badge" class="px-3.5 py-1.5 rounded-xl bg-sky-600 text-white font-extrabold text-sm shadow-xs">
+                                    Câu 1 / 20
+                                </span>
+                                <span id="q-lesson-badge" class="px-3 py-1 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 font-bold text-xs">
+                                    Bài 16: Ngôn ngữ lập trình bậc cao và Python
+                                </span>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-400">Chọn 1 đáp án đúng nhất</span>
+                        </div>
+
+                        <!-- Nội dung câu hỏi -->
+                        <div id="q-prompt" class="mt-5 text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+                            <!-- Render nội dung câu hỏi -->
+                        </div>
+
+                        <!-- Danh sách 4 phương án A, B, C, D -->
+                        <div id="q-options-list" class="mt-5 space-y-3">
+                            <!-- Render 4 nút phương án -->
+                        </div>
+
+                        <!-- Thanh điều hướng Câu trước / Câu tiếp theo -->
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                            <button onclick="prevQuestion()" id="btn-prev"
+                                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-800 font-bold text-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-left"></i>
+                                <span>Câu trước</span>
+                            </button>
+
+                            <div class="text-xs font-semibold text-slate-400 hidden sm:block">
+                                Phím tắt: <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded">→</kbd> để chuyển câu
+                            </div>
+
+                            <button onclick="nextQuestion()" id="btn-next"
+                                class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-sm shadow transition flex items-center gap-2">
+                                <span>Câu tiếp theo</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Danh sách xem lại toàn bộ 20 câu (chỉ hiển thị sau khi nộp bài) -->
+                    <div id="all-questions-review-list" class="hidden space-y-5">
+                        <!-- Render toàn bộ 20 câu kèm giải thích chi tiết -->
+                    </div>
+                </div>
+
+                <!-- CỘT PHẢI (4 CỘT): BẢNG ĐIỀU HƯỚNG NHANH 20 CÂU & NÚT NỘP BÀI -->
+                <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
+                    <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-table-cells text-sky-600"></i>
+                                Phiếu trả lời (1 – 20)
+                            </h3>
+                            <span id="answered-progress-text" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                                Đã chọn: 0/20
+                            </span>
+                        </div>
+
+                        <!-- Thanh tiến độ -->
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+                            <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-sky-500 to-teal-500 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+
+                        <!-- Lưới 20 ô số từ 1 đến 20 -->
+                        <div id="question-nav-grid" class="grid grid-cols-5 gap-2">
+                            <!-- Render 20 nút câu hỏi bằng JavaScript -->
+                        </div>
+
+                        <!-- Chú thích màu sắc -->
+                        <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] font-medium text-slate-600">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3.5 h-3.5 rounded bg-sky-600 inline-block"></span>
+                                <span>Đang xem</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-3.5 h-3.5 rounded bg-teal-100 border border-teal-400 inline-block"></span>
+                                <span>Đã chọn đáp án</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-3.5 h-3.5 rounded bg-slate-100 border border-slate-300 inline-block"></span>
+                                <span>Chưa chọn</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span>
+                                <span>Đúng / <span class="text-rose-600 font-bold">Đỏ: Sai</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Nút Nộp bài -->
+                        <div class="mt-5">
+                            <button id="btn-submit-quiz" onclick="handleSubmitClick()"
+                                class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-sky-200 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Nộp bài kiểm tra</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Thẻ cấu trúc đề -->
+                    <div class="bg-sky-900 text-white rounded-3xl p-4 shadow-sm">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-200 mb-2.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-book-bookmark text-amber-300"></i> Cấu trúc đề kiểm tra
+                        </h4>
+                        <ul class="space-y-1.5 text-xs text-sky-100">
+                            <li class="flex justify-between">
+                                <span>• Bài 16: Ngôn ngữ bậc cao & Python</span>
+                                <span class="font-mono font-bold text-white">5 câu</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>• Bài 17: Biến và lệnh gán</span>
+                                <span class="font-mono font-bold text-white">7 câu</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>• Bài 18: Các lệnh vào ra đơn giản</span>
+                                <span class="font-mono font-bold text-white">8 câu</span>
+                            </li>
+                        </ul>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <!-- HỘP THÔNG BÁO NHANH (THAY THẾ ALERT) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 max-w-sm">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-sky-400 text-lg"></i>
+            <p id="toast-msg" class="text-sm font-medium"></p>
+        </div>
+    </div>
+
+    <!-- MODAL XÁC NHẬN NỘP BÀI (THAY THẾ CONFIRM) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-slide">
+            <div class="flex items-start gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                </div>
+                <div class="flex-1">
+                    <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">Xác nhận nộp bài</h3>
+                    <p id="modal-body" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+                </div>
+            </div>
+            <div class="mt-6 flex items-center justify-end gap-2.5">
+                <button onclick="closeModal()"
+                    class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                    Quay lại làm tiếp
+                </button>
+                <button id="modal-confirm-btn"
+                    class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow transition">
+                    Nộp bài ngay
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CẤU HÌNH & MÃ GOOGLE APPS SCRIPT CHO GIÁO VIÊN -->
+    <div id="teacher-config-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl border border-slate-200 my-8 animate-fade-slide space-y-5">
+            <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-table text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">
+                            Kết nối Google Sheet: "KẾT QUẢ LÀM BÀI HỌC SINH"
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Tự động ghi đúng 5 cột hàng 2: <strong>STT | LỚP | SỐ CÂU ĐÚNG | ĐIỂM | XẾP HẠNG</strong>
+                        </p>
+                    </div>
+                </div>
+                <button onclick="closeTeacherConfigModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Bước 1: Mã Google Apps Script chuẩn mẫu -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                        Bước 1: Dán mã này vào Tiện ích mở rộng → Apps Script của file Google Sheet mẫu
+                    </span>
+                    <button onclick="copyAppsScriptCode()" class="px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i> Sao chép mã Script
+                    </button>
+                </div>
+                <pre id="apps-script-source" class="bg-slate-900 text-emerald-300 font-mono text-[11px] sm:text-xs p-4 rounded-2xl overflow-x-auto leading-relaxed max-h-56">function doPost(e) {
+  return handleRequest(e);
+}
+
+function doGet(e) {
+  return handleRequest(e);
+}
+
+function handleRequest(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheets()[0];
+
+    // Đảm bảo Hàng 2 (A2:E2) đúng tiêu đề file mẫu "KẾT QUẢ LÀM BÀI HỌC SINH"
+    var headers = ["STT", "LỚP", "SỐ CÂU ĐÚNG", "ĐIỂM", "XẾP HẠNG"];
+    var currentHeaders = sheet.getRange("A2:E2").getValues()[0];
+    if (currentHeaders[0] !== "STT" || currentHeaders[1] !== "LỚP") {
+      sheet.getRange("A2:E2").setValues([headers]).setFontWeight("bold");
+    }
+
+    var params = e.parameter || {};
+    if (e.postData && e.postData.contents) {
+      try {
+        var json = JSON.parse(e.postData.contents);
+        for (var k in json) { params[k] = json[k]; }
+      } catch (err) {}
+    }
+
+    // Tính dòng tiếp theo từ Hàng 3 trở đi và STT tự động tăng
+    var lastRow = Math.max(sheet.getLastRow(), 2);
+    var nextRow = lastRow + 1;
+    var stt = nextRow - 2;
+
+    var lop = params.lop || "";
+    var soCauDung = params.so_cau_dung || "";
+    var diem = Number(params.diem || 0);
+    var xepHang = params.xep_hang || "";
+
+    // Ghi dữ liệu vào 5 cột A, B, C, D, E
+    sheet.getRange(nextRow, 1, 1, 5).setValues([[stt, lop, soCauDung, diem, xepHang]]);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "success", row: nextRow, stt: stt }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}</pre>
+            </div>
+
+            <!-- Bước 2: Dán URL Web App & Tùy chọn định dạng cột Lớp -->
+            <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                <div>
+                    <label for="cfg-webhook-url" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+                        Bước 2: Dán URL Ứng dụng web (Web App URL sau khi Triển khai → Quyền truy cập: Bất kỳ ai)
+                    </label>
+                    <input id="cfg-webhook-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                        class="w-full font-mono text-xs sm:text-sm px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600">
+                </div>
+
+                <label class="flex items-start gap-2.5 cursor-pointer select-none pt-1">
+                    <input id="cfg-include-name-in-class" type="checkbox" checked class="mt-0.5 rounded text-emerald-600">
+                    <span class="text-xs text-slate-700 leading-relaxed">
+                        <strong>Gộp Họ tên vào cột LỚP</strong> (ví dụ: <code class="py-code">10A1 - Nguyễn Văn An</code>) để trên 5 cột mẫu giáo viên nhận diện được từng học sinh. Nếu bỏ chọn, cột B chỉ ghi đúng tên lớp (ví dụ: <code class="py-code">10A1</code>).
+                    </span>
+                </label>
+            </div>
+
+            <!-- Bước 3: Lưu cấu hình & Tạo link chia sẻ học sinh -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2">
+                <button onclick="copyStudentShareLink()"
+                    class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-link"></i>
+                    <span>Sao chép link gửi cho Học sinh</span>
+                </button>
+                <div class="flex items-center gap-2 justify-end">
+                    <button onclick="closeTeacherConfigModal()"
+                        class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition">
+                        Đóng
+                    </button>
+                    <button onclick="saveTeacherConfig()"
+                        class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition">
+                        Lưu cấu hình
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- IFRAME ẨN HỖ TRỢ FALLBACK GỬI FORM KHÔNG GẶP LỖI CORS -->
+    <iframe name="hidden-sheet-target" id="hidden-sheet-target" class="hidden"></iframe>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Hệ thống kiểm tra trực tuyến <strong>Tin học 10 – Kết nối tri thức với cuộc sống</strong>.</p>
+            <p class="font-mono text-slate-400">20 Câu hỏi • Xuất kết quả chuẩn Google Sheet 5 cột</p>
+        </div>
+    </footer>
+
+    <!-- MÃ JAVASCRIPT LOGIC TOÀN BỘ ỨNG DỤNG -->
+    <script>
+        // =========================================================================
+        // 0. CẤU HÌNH ĐỊA CHỈ GOOGLE APPS SCRIPT CỦA GIÁO VIÊN
+        // Giáo viên có thể dán trực tiếp URL Web App vào hằng số dưới đây hoặc cấu hình trên giao diện
+        // =========================================================================
+        const TEACHER_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxnBT6IdgLDJzX-4Wz48Zfs9HFsfDYjZ5H84UdhijgMus1nmI7f_QCrQya60a-zhFmHQg/exec";
+
+        // =========================================================================
+        // 1. NGÂN HÀNG 20 CÂU HỎI CHUẨN XÁC (BÀI 16, 17, 18 - TIN HỌC 10 KNTT)
+        // =========================================================================
+        const ORIGINAL_QUESTIONS = [
+            {
+                id: 1,
+                lesson: "Bài 16",
+                lessonFull: "Bài 16: Ngôn ngữ lập trình bậc cao và Python",
+                prompt: "Đặc điểm nổi bật nào giúp ngôn ngữ lập trình bậc cao thuận tiện cho con người hơn hợp ngữ và ngôn ngữ máy?",
+                options: [
+                    { text: "Viết gần với ngôn ngữ tự nhiên và toán học", isCorrect: true, reason: "Đúng. Ngôn ngữ lập trình bậc cao sử dụng các từ tiếng Anh quen thuộc (như print, input, if...) và kí hiệu toán học nên dễ đọc, dễ viết và ít phụ thuộc vào loại máy tính." },
+                    { text: "Máy tính có thể thực thi trực tiếp không cần dịch", isCorrect: false, reason: "Sai. Chỉ có ngôn ngữ máy mới được CPU thực thi trực tiếp; ngôn ngữ bậc cao cần chương trình dịch (thông dịch hoặc biên dịch) sang ngôn ngữ máy." },
+                    { text: "Chỉ chạy được trên một loại bộ xử lí cố định", isCorrect: false, reason: "Sai. Ngôn ngữ bậc cao có tính độc lập phần cứng cao, có thể chạy trên nhiều hệ điều hành và bộ xử lí khác nhau." },
+                    { text: "Không cần tuân theo bất kì quy tắc cú pháp nào", isCorrect: false, reason: "Sai. Mọi ngôn ngữ lập trình đều có quy tắc cú pháp chặt chẽ; viết sai cú pháp sẽ gây lỗi SyntaxError." }
+                ]
+            },
+            {
+                id: 2,
+                lesson: "Bài 16",
+                lessonFull: "Bài 16: Ngôn ngữ lập trình bậc cao và Python",
+                prompt: "Khi làm việc trong môi trường lập trình IDLE của Python, dấu nhắc `>>>` xuất hiện đặc trưng ở chế độ nào?",
+                options: [
+                    { text: "Chế độ gõ lệnh trực tiếp", isCorrect: true, reason: "Đúng. Dấu nhắc >>> (prompt) là dấu hiệu nhận biết của chế độ gõ lệnh trực tiếp (Interactive Mode) trong IDLE Shell." },
+                    { text: "Chế độ soạn thảo chương trình", isCorrect: false, reason: "Sai. Cửa sổ soạn thảo tệp mã nguồn (.py) giống trình soạn thảo văn bản trắng, không có dấu nhắc >>> ở đầu mỗi dòng." },
+                    { text: "Chế độ gỡ lỗi tệp thực thi", isCorrect: false, reason: "Sai. Đây không phải là chế độ làm việc cơ bản hiển thị dấu nhắc >>> của IDLE." },
+                    { text: "Chế độ quản lí thư viện gói", isCorrect: false, reason: "Sai. Việc cài đặt thư viện gói thường thực hiện qua công cụ pip trên dòng lệnh hệ điều hành." }
+                ]
+            },
+            {
+                id: 3,
+                lesson: "Bài 16",
+                lessonFull: "Bài 16: Ngôn ngữ lập trình bậc cao và Python",
+                prompt: "Sự khác biệt chính giữa chế độ gõ lệnh trực tiếp và chế độ soạn thảo chương trình trong Python là gì?",
+                options: [
+                    { text: "Gõ lệnh trực tiếp chạy từng lệnh ngay, soạn thảo lưu mã thành tệp để chạy nhiều lần", isCorrect: true, reason: "Đúng. Chế độ gõ lệnh trực tiếp thực thi ngay từng lệnh sau khi nhấn Enter; chế độ soạn thảo cho phép viết nhiều lệnh, lưu thành tệp .py để chỉnh sửa và chạy lại nhiều lần." },
+                    { text: "Gõ lệnh trực tiếp dùng cho số thực, soạn thảo chỉ dùng cho xâu kí tự", isCorrect: false, reason: "Sai. Cả hai chế độ đều xử lý được đầy đủ mọi kiểu dữ liệu của Python." },
+                    { text: "Gõ lệnh trực tiếp không cần cài Python, soạn thảo bắt buộc có Internet", isCorrect: false, reason: "Sai. Cả hai chế độ đều thuộc môi trường lập trình Python cài trên máy và hoạt động ngoại tuyến." },
+                    { text: "Gõ lệnh trực tiếp tự động sửa lỗi cú pháp, soạn thảo thì không", isCorrect: false, reason: "Sai. Python không tự động sửa lỗi cú pháp ở bất kì chế độ nào mà sẽ thông báo lỗi để lập trình viên sửa." }
+                ]
+            },
+            {
+                id: 4,
+                lesson: "Bài 16",
+                lessonFull: "Bài 16: Ngôn ngữ lập trình bậc cao và Python",
+                prompt: "Trong IDLE trên Windows, thao tác nào dùng để chạy chương trình sau khi đã mở một tệp mã nguồn Python?",
+                options: [
+                    { text: "Nhấn phím F5 hoặc chọn Run -> Run Module", isCorrect: true, reason: "Đúng. Trong cửa sổ soạn thảo IDLE, ta nhấn F5 hoặc vào bảng chọn Run -> Run Module để thực thi toàn bộ tệp chương trình." },
+                    { text: "Nhấn Ctrl + S hoặc chọn File -> Save As", isCorrect: false, reason: "Sai. Thao tác này dùng để lưu tệp mã nguồn chứ chưa chạy chương trình." },
+                    { text: "Nhấn F1 hoặc chọn Help -> Python Docs", isCorrect: false, reason: "Sai. Thao tác này dùng để mở tài liệu hướng dẫn trợ giúp của Python." },
+                    { text: "Nhấn Ctrl + N hoặc chọn File -> New File", isCorrect: false, reason: "Sai. Thao tác này dùng để tạo một cửa sổ soạn thảo tệp mới trống." }
+                ]
+            },
+            {
+                id: 5,
+                lesson: "Bài 16",
+                lessonFull: "Bài 16: Ngôn ngữ lập trình bậc cao và Python",
+                prompt: "Tệp chương trình nguồn viết bằng Python thường có phần mở rộng nào?",
+                options: [
+                    { text: ".py", isCorrect: true, reason: "Đúng. Các tệp mã nguồn Python được lưu với phần mở rộng chuẩn là .py (ví dụ: bai_tap.py)." },
+                    { text: ".exe", isCorrect: false, reason: "Sai. .exe là phần mở rộng của tệp chương trình thực thi trên hệ điều hành Windows." },
+                    { text: ".cpp", isCorrect: false, reason: "Sai. .cpp là phần mở rộng của tệp mã nguồn ngôn ngữ lập trình C++." },
+                    { text: ".pas", isCorrect: false, reason: "Sai. .pas là phần mở rộng của tệp mã nguồn ngôn ngữ lập trình Pascal." }
+                ]
+            },
+            {
+                id: 6,
+                lesson: "Bài 17",
+                lessonFull: "Bài 17: Biến và lệnh gán",
+                prompt: "Trong Python, biến được thiết lập (tạo ra) như thế nào?",
+                options: [
+                    { text: "Bằng cách gán giá trị cho tên biến qua phép gán `=`", isCorrect: true, reason: "Đúng. Trong Python, biến được thiết lập tự động ngay khi thực hiện lệnh gán đầu tiên theo cú pháp: <tên biến> = <giá trị>." },
+                    { text: "Khai báo từ khóa `var` trước tên biến ở đầu tệp", isCorrect: false, reason: "Sai. Python không sử dụng từ khóa var để khai báo biến (từ khóa này dùng trong JavaScript)." },
+                    { text: "Khai báo kiểu dữ liệu cố định bằng `int` hoặc `float` trước khi dùng", isCorrect: false, reason: "Sai. Python xác định kiểu dữ liệu tự động thông qua giá trị được gán, không cần khai báo kiểu trước như C/C++." },
+                    { text: "Dùng lệnh `new` để cấp phát vùng nhớ cho biến", isCorrect: false, reason: "Sai. Python không có từ khóa new để tạo biến." }
+                ]
+            },
+            {
+                id: 7,
+                lesson: "Bài 17",
+                lessonFull: "Bài 17: Biến và lệnh gán",
+                prompt: "Điểm khác nhau cơ bản giữa tên biến hợp lệ và từ khóa của Python là gì?",
+                options: [
+                    { text: "Từ khóa có ý nghĩa có sẵn của ngôn ngữ và không dùng làm tên biến", isCorrect: true, reason: "Đúng. Từ khóa là tập hợp các từ dành riêng được Python quy định sẵn chức năng; người lập trình không được đặt tên biến trùng với từ khóa." },
+                    { text: "Tên biến bắt buộc viết hoa toàn bộ, từ khóa viết thường", isCorrect: false, reason: "Sai. Tên biến có thể dùng cả chữ hoa và chữ thường; một số từ khóa cũng viết hoa chữ đầu như True, False, None." },
+                    { text: "Từ khóa chỉ chứa chữ số, tên biến chỉ chứa chữ cái", isCorrect: false, reason: "Sai. Từ khóa là các từ tiếng Anh (chữ cái), còn tên biến có thể gồm chữ cái, chữ số và dấu gạch dưới." },
+                    { text: "Tên biến không được dài quá 8 kí tự, từ khóa không giới hạn", isCorrect: false, reason: "Sai. Python không giới hạn độ dài tên biến ở mức 8 kí tự." }
+                ]
+            },
+            {
+                id: 8,
+                lesson: "Bài 17",
+                lessonFull: "Bài 17: Biến và lệnh gán",
+                prompt: "Dãy tên nào dưới đây gồm toàn tên biến hợp lệ trong Python và không trùng từ khóa?",
+                options: [
+                    { text: "`diem_tb`, `so2`, `_ten`", isCorrect: true, reason: "Đúng. Cả 3 tên đều chỉ gồm chữ cái, chữ số và dấu gạch dưới '_', không bắt đầu bằng chữ số và không trùng từ khóa." },
+                    { text: "`2so`, `diem tb`, `for`", isCorrect: false, reason: "Sai. '2so' bắt đầu bằng chữ số, 'diem tb' chứa khoảng trắng và 'for' là từ khóa của Python." },
+                    { text: "`tong-diem`, `class`, `a1`", isCorrect: false, reason: "Sai. 'tong-diem' chứa dấu gạch ngang '-' (kí tự đặc biệt không hợp lệ) và 'class' là từ khóa." },
+                    { text: "`True`, `ho_ten`, `x@1`", isCorrect: false, reason: "Sai. 'True' là từ khóa của Python và 'x@1' chứa kí tự đặc biệt '@'." }
+                ]
+            },
+            {
+                id: 9,
+                lesson: "Bài 17",
+                lessonFull: "Bài 17: Biến và lệnh gán",
+                prompt: "Sau khi thực hiện hai lệnh gán `x = 5` và `x = 12`, giá trị của biến `x` là bao nhiêu?",
+                options: [
+                    { text: "12", isCorrect: true, reason: "Đúng. Lệnh x = 5 gán giá trị 5 cho x, sau đó lệnh x = 12 gán giá trị mới 12 ghi đè lên giá trị cũ nên x nhận giá trị 12." },
+                    { text: "5", isCorrect: false, reason: "Sai. Giá trị 5 ban đầu đã bị thay thế bởi lệnh gán x = 12." },
+                    { text: "17", isCorrect: false, reason: "Sai. Lệnh x = 12 là phép gán trực tiếp chứ không phải phép cộng dồn x = x + 12." },
+                    { text: "Báo lỗi vì gán lại biến đã có giá trị", isCorrect: false, reason: "Sai. Trong lập trình, biến hoàn toàn có thể thay đổi giá trị nhiều lần thông qua các lệnh gán." }
+                ]
+            },
+            {
+                id: 10,
+                lesson: "Bài 17",
+                lessonFull: "Bài 17: Biến và lệnh gán",
+                prompt: "Kết quả của biểu thức số nguyên `17 // 4` và `17 % 4` trong Python lần lượt là gì?",
+                options: [
+                    { text: "`4` và `1`", isCorrect: true, reason: "Đúng. 17 chia 4 được thương nguyên là 4 (17 // 4 = 4) và số dư là 1 (17 % 4 = 1)." },
+                    { text: "`4.25` và `1`", isCorrect: false, reason: "Sai. 4.25 là kết quả của phép chia thực 17 / 4, không phải phép chia lấy nguyên 17 // 4." },
+                    { text: "`1` và `4`", isCorrect: false, reason: "Sai. Thứ tự đã bị đảo ngược giữa phần dư và phần nguyên." },
+                    { text: "`4` và `0.25`", isCorrect: false, reason: "Sai. Phép chia lấy dư 17 % 4 trả về số dư nguyên là 1 chứ không phải phần thập phân 0.25." }
+                ]
+            },
+            {
+                id: 11,
+                lesson: "Bài 17",
+                lessonFull: "Bài 17: Biến và lệnh gán",
+                prompt: "Phép toán nào biểu diễn lũy thừa $a^b$ và phép chia thực trong Python?",
+                options: [
+                    { text: "`a ** b` và `a / b`", isCorrect: true, reason: "Đúng. Trong Python, toán tử ** tính lũy thừa (a mũ b) và toán tử / thực hiện phép chia thực." },
+                    { text: "`a ^ b` và `a // b`", isCorrect: false, reason: "Sai. Dấu ^ trong Python là phép toán XOR trên bit, còn // là phép chia lấy phần nguyên." },
+                    { text: "`a ** b` và `a // b`", isCorrect: false, reason: "Sai. Toán tử // là chia lấy phần nguyên, không phải phép chia thực." },
+                    { text: "`a ^ b` và `a / b`", isCorrect: false, reason: "Sai. Python không dùng kí hiệu ^ để tính lũy thừa như trong soạn thảo văn bản thông thường." }
+                ]
+            },
+            {
+                id: 12,
+                lesson: "Bài 17",
+                lessonFull: "Bài 17: Biến và lệnh gán",
+                prompt: "Cho `s1 = \"Tin \"` và `s2 = \"hoc\"`. Kết quả của biểu thức `s1 + s2 * 2` là xâu nào?",
+                options: [
+                    { text: "\"Tin hochoc\"", isCorrect: true, reason: "Đúng. Phép lặp xâu s2 * 2 thực hiện trước cho ra \"hochoc\", sau đó nối với s1 = \"Tin \" tạo thành \"Tin hochoc\"." },
+                    { text: "\"Tin hocTin hoc\"", isCorrect: false, reason: "Sai. Kết quả này chỉ xảy ra nếu viết có dấu ngoặc (s1 + s2) * 2." },
+                    { text: "\"Tin hoc2\"", isCorrect: false, reason: "Sai. Toán tử * giữa xâu và số nguyên n sẽ lặp lại xâu đó n lần chứ không gắn chữ số 2 vào cuối." },
+                    { text: "Báo lỗi vì không thể nhân xâu với số nguyên", isCorrect: false, reason: "Sai. Python cho phép nhân xâu kí tự với số nguyên để thực hiện phép lặp xâu." }
+                ]
+            },
+            {
+                id: 13,
+                lesson: "Bài 18",
+                lessonFull: "Bài 18: Các lệnh vào ra đơn giản",
+                prompt: "Khi gọi hàm `input(\"Nhap ten: \")`, kiểu dữ liệu mặc định của giá trị trả về là gì?",
+                options: [
+                    { text: "Xâu kí tự (`str`)", isCorrect: true, reason: "Đúng. Hàm input() luôn trả về dữ liệu thuộc kiểu xâu kí tự (str), kể cả khi người dùng gõ các chữ số." },
+                    { text: "Số nguyên (`int`)", isCorrect: false, reason: "Sai. Muốn có số nguyên, ta phải chủ động chuyển đổi bằng hàm int(input(...))." },
+                    { text: "Số thực (`float`)", isCorrect: false, reason: "Sai. Muốn có số thực, ta phải chủ động chuyển đổi bằng hàm float(input(...))." },
+                    { text: "Kiểu lôgic (`bool`)", isCorrect: false, reason: "Sai. Hàm input() không tự động chuyển dữ liệu nhập vào thành kiểu lôgic." }
+                ]
+            },
+            {
+                id: 14,
+                lesson: "Bài 18",
+                lessonFull: "Bài 18: Các lệnh vào ra đơn giản",
+                prompt: "Câu lệnh nào dưới đây nhập một số nguyên từ bàn phím và lưu vào biến `n`?",
+                options: [
+                    { text: "`n = int(input(\"Nhap n: \"))`", isCorrect: true, reason: "Đúng. Lệnh input(\"Nhap n: \") nhận xâu từ bàn phím, sau đó hàm int(...) chuyển xâu đó thành số nguyên và gán cho biến n." },
+                    { text: "`n = input(int(\"Nhap n: \"))`", isCorrect: false, reason: "Sai. Hàm int(\"Nhap n: \") đặt bên trong sẽ gây lỗi ngay lập tức vì xâu \"Nhap n: \" không phải là số." },
+                    { text: "`int(n) = input(\"Nhap n: \")`", isCorrect: false, reason: "Sai. Vế trái của lệnh gán phải là tên biến hợp lệ, không được là lời gọi hàm int(n)." },
+                    { text: "`n = str(input(\"Nhap n: \"))`", isCorrect: false, reason: "Sai. Hàm str() giữ nguyên kiểu xâu kí tự chứ không chuyển đổi thành số nguyên." }
+                ]
+            },
+            {
+                id: 15,
+                lesson: "Bài 18",
+                lessonFull: "Bài 18: Các lệnh vào ra đơn giản",
+                prompt: "Nếu nhập `\"3\"` và `\"4\"` rồi chạy đoạn lệnh `a = input(); b = input(); print(a + b)`, màn hình sẽ in ra kết quả nào?",
+                options: [
+                    { text: "`34`", isCorrect: true, reason: "Đúng. Do không ép kiểu sang số, a = \"3\" và b = \"4\" đều là xâu kí tự. Phép toán a + b thực hiện nối hai xâu lại thành \"34\"." },
+                    { text: "`7`", isCorrect: false, reason: "Sai. Kết quả chỉ bằng 7 nếu ta ép kiểu sang số nguyên: a = int(input()); b = int(input())." },
+                    { text: "`3 + 4`", isCorrect: false, reason: "Sai. Python thực hiện phép nối xâu chứ không in ra biểu thức \"3 + 4\"." },
+                    { text: "Báo lỗi `TypeError`", isCorrect: false, reason: "Sai. Hai biến a và b có cùng kiểu xâu kí tự (str) nên phép cộng nối xâu hoàn toàn hợp lệ." }
+                ]
+            },
+            {
+                id: 16,
+                lesson: "Bài 18",
+                lessonFull: "Bài 18: Các lệnh vào ra đơn giản",
+                prompt: "Chuyển đổi dữ liệu nào sau đây sẽ gây ra lỗi `ValueError` khi chạy chương trình?",
+                options: [
+                    { text: "`int(\"3.5\")`", isCorrect: true, reason: "Đúng. Hàm int() không thể chuyển trực tiếp một xâu kí tự có chứa dấu chấm thập phân như \"3.5\" sang số nguyên nên sẽ báo lỗi ValueError." },
+                    { text: "`float(\"3.5\")`", isCorrect: false, reason: "Sai. Lệnh này hoàn toàn hợp lệ và trả về số thực 3.5." },
+                    { text: "`int(3.9)`", isCorrect: false, reason: "Sai. Chuyển trực tiếp từ số thực 3.9 sang số nguyên là hợp lệ và trả về phần nguyên là 3." },
+                    { text: "`str(2025)`", isCorrect: false, reason: "Sai. Lệnh này chuyển số nguyên 2025 thành xâu \"2025\" hoàn toàn hợp lệ." }
+                ]
+            },
+            {
+                id: 17,
+                lesson: "Bài 18",
+                lessonFull: "Bài 18: Các lệnh vào ra đơn giản",
+                prompt: "Khi chuyển số thực `7.9` sang số nguyên bằng `int(7.9)`, giá trị thu được là bao nhiêu?",
+                options: [
+                    { text: "`7`", isCorrect: true, reason: "Đúng. Hàm int() cắt bỏ phần thập phân (.9) của số thực 7.9 và giữ lại phần nguyên là 7." },
+                    { text: "`8`", isCorrect: false, reason: "Sai. Hàm int() không làm tròn lên thành 8 (hàm làm tròn là round(7.9))." },
+                    { text: "`7.0`", isCorrect: false, reason: "Sai. 7.0 là kiểu số thực (float), còn int(7.9) trả về số nguyên 7." },
+                    { text: "`7.9`", isCorrect: false, reason: "Sai. Giá trị đã được chuyển đổi sang kiểu số nguyên." }
+                ]
+            },
+            {
+                id: 18,
+                lesson: "Bài 18",
+                lessonFull: "Bài 18: Các lệnh vào ra đơn giản",
+                prompt: "Lệnh `print(\"Tong:\", 10, sep=\"=\", end=\"!\")` in ra màn hình nội dung gì?",
+                options: [
+                    { text: "`Tong:=10!`", isCorrect: true, reason: "Đúng. Tham số sep=\"=\" chèn kí tự '=' ngăn cách giữa \"Tong:\" và 10, còn end=\"!\" chèn dấu '!' vào cuối chuỗi xuất ra." },
+                    { text: "`Tong: 10!`", isCorrect: false, reason: "Sai. Khoảng trắng mặc định giữa các giá trị đã được thay thế bằng dấu '=' do sep=\"=\"." },
+                    { text: "`Tong:=10`", isCorrect: false, reason: "Sai. Thiếu kí tự kết thúc '!' được quy định bởi tham số end=\"!\"." },
+                    { text: "`Tong: = 10 !`", isCorrect: false, reason: "Sai. Python không tự động thêm các khoảng trắng xung quanh giá trị của sep và end." }
+                ]
+            },
+            {
+                id: 19,
+                lesson: "Bài 18",
+                lessonFull: "Bài 18: Các lệnh vào ra đơn giản",
+                prompt: "Nếu muốn in nhiều giá trị trên cùng một dòng cách nhau bởi dấu phẩy và một dấu cách `\", \"`, ta nên viết thế nào?",
+                options: [
+                    { text: "`print(a, b, c, sep=\", \")`", isCorrect: true, reason: "Đúng. Tham số sep=\", \" thiết lập kí tự ngăn cách giữa các biến a, b, c là dấu phẩy kèm một dấu cách." },
+                    { text: "`print(a, b, c, end=\", \")`", isCorrect: false, reason: "Sai. Tham số end chỉ chèn chuỗi vào cuối cùng sau biến c, còn giữa a, b, c vẫn cách nhau bằng dấu cách." },
+                    { text: "`print(a + b + c, sep=\", \")`", isCorrect: false, reason: "Sai. Biểu thức a + b + c chỉ tạo ra 1 giá trị duy nhất nên tham số sep không có tác dụng ngăn cách." },
+                    { text: "`print(a, \", \", b, \", \", c, sep=\", \")`", isCorrect: false, reason: "Sai. Cách viết này làm lặp lại dấu phẩy nhiều lần (tạo ra a, , , b, , , c)." }
+                ]
+            },
+            {
+                id: 20,
+                lesson: "Bài 18",
+                lessonFull: "Bài 18: Các lệnh vào ra đơn giản",
+                prompt: "Một học sinh viết chương trình nhập bán kính hình tròn `r` (số thực) rồi tính chu vi theo công thức $2 \\pi r$ (lấy $\\pi = 3.14$). Đoạn mã nào dưới đây thực hiện đúng?",
+                options: [
+                    { text: "`r = float(input(\"Nhap r: \")); c = 2 * 3.14 * r; print(c)`", isCorrect: true, reason: "Đúng. Dữ liệu nhập vào được chuyển sang số thực bằng float(), tính chu vi gán cho biến c và in kết quả ra màn hình." },
+                    { text: "`r = input(\"Nhap r: \"); c = 2 * 3.14 * r; print(c)`", isCorrect: false, reason: "Sai. Vì thiếu float(), biến r mang kiểu xâu (str) nên phép nhân 2 * 3.14 * r sẽ gây lỗi TypeError." },
+                    { text: "`r = int(input(\"Nhap r: \")); c = 2 * 3.14 * r; print(c)`", isCorrect: false, reason: "Sai. Đề bài yêu cầu nhập bán kính r là số thực (ví dụ 2.5); dùng int() sẽ báo lỗi ValueError nếu nhập số thập phân." },
+                    { text: "`r = float(input(\"Nhap r: \")); 2 * 3.14 * r = c; print(c)`", isCorrect: false, reason: "Sai. Viết sai cú pháp lệnh gán (2 * 3.14 * r = c đặt biểu thức ở vế trái dấu '=')." }
+                ]
+            }
+        ];
+
+        // =========================================================================
+        // 2. QUẢN LÝ TRẠNG THÁI BÀI KIỂM TRA & CẤU HÌNH GOOGLE SHEET
+        // =========================================================================
+        let questions = [];
+        let currentIdx = 0;
+        let userAnswers = {};
+        let isSubmitted = false;
+        let reviewFilter = 'all';
+
+        let studentName = '';
+        let studentClass = '';
+        let lastResultPayload = null;
+
+        const TOTAL_SECONDS = 20 * 60;
+        let remainingSeconds = TOTAL_SECONDS;
+        let timerInterval = null;
+        const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+
+        // Đọc URL Web App từ tham số URL (?webhook=...) hoặc localStorage hoặc hằng số
+        function getTeacherWebhookUrl() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const fromUrl = urlParams.get('webhook');
+            if (fromUrl) {
+                localStorage.setItem('tin10_teacher_webhook', fromUrl);
+                return fromUrl;
+            }
+            return localStorage.getItem('tin10_teacher_webhook') || TEACHER_SCRIPT_URL;
+        }
+
+        function getIncludeNameInClassOption() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('mergeName')) {
+                return urlParams.get('mergeName') === '1';
+            }
+            const saved = localStorage.getItem('tin10_merge_name_in_class');
+            return saved === null ? true : saved === 'true';
+        }
+
+        function updateConfigIndicator() {
+            const url = getTeacherWebhookUrl();
+            const dot = document.getElementById('config-status-dot');
+            if (url && url.startsWith('https://script.google.com/')) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-300';
+            }
+        }
+
+        function formatTextWithCode(text) {
+            const escaped = text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            let formatted = escaped.replace(/`([^`]+)`/g, '<code class="py-code">$1</code>');
+            formatted = formatted.replace(/\$a\^b\$/g, '<em>a<sup>b</sup></em>');
+            formatted = formatted.replace(/\$2 \\pi r\$/g, '<em>2πr</em>');
+            formatted = formatted.replace(/\$\\pi = 3\.14\$/g, '<em>π = 3.14</em>');
+            return formatted;
+        }
+
+        function buildQuestionList() {
+            return ORIGINAL_QUESTIONS.map(q => ({
+                ...q,
+                options: q.options.map(opt => ({ ...opt }))
+            }));
+        }
+
+        // =========================================================================
+        // 3. BẮT ĐẦU BÀI KIỂM TRA & ĐỒNG HỒ ĐẾM NGƯỢC
+        // =========================================================================
+        function startOfficialExam(e) {
+            if (e) e.preventDefault();
+            const nameInput = document.getElementById('gate-student-name').value.trim();
+            const classInput = document.getElementById('gate-student-class').value.trim();
+
+            if (!nameInput || !classInput) {
+                showToast('Vui lòng nhập đầy đủ Họ và tên và Lớp để bắt đầu!', 'warning');
+                return;
+            }
+
+            studentName = nameInput;
+            studentClass = classInput;
+
+            document.getElementById('active-student-name').textContent = studentName;
+            document.getElementById('active-student-class').textContent = studentClass;
+
+            document.getElementById('exam-entry-gate').classList.add('hidden');
+            document.getElementById('exam-workspace').classList.remove('hidden');
+
+            questions = buildQuestionList();
+            currentIdx = 0;
+            userAnswers = {};
+            isSubmitted = false;
+            remainingSeconds = TOTAL_SECONDS;
+
+            updateTimerDisplay();
+            startTimer();
+            renderCurrentQuestion();
+            renderNavGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (isSubmitted) return;
+                if (remainingSeconds > 0) {
+                    remainingSeconds--;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    showToast('Đã hết 20 phút! Hệ thống tự động nộp bài của bạn.', 'warning');
+                    finalizeSubmission();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const display = document.getElementById('timer-display');
+            const mins = Math.floor(remainingSeconds / 60);
+            const secs = remainingSeconds % 60;
+            display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            if (remainingSeconds <= 120) {
+                display.classList.add('text-rose-300', 'animate-pulse');
+                display.classList.remove('text-white');
+            } else {
+                display.classList.remove('text-rose-300', 'animate-pulse');
+                display.classList.add('text-white');
+            }
+        }
+
+        // =========================================================================
+        // 4. HIỂN THỊ CÂU HỎI & PHIẾU TRẢ LỜI (KHÔNG CÓ GỢI Ý HAY ĐÁP ÁN KHI LÀM)
+        // =========================================================================
+        function renderCurrentQuestion() {
+            const q = questions[currentIdx];
+            if (!q) return;
+
+            document.getElementById('q-number-badge').textContent = `Câu ${currentIdx + 1} / ${questions.length}`;
+            document.getElementById('q-lesson-badge').textContent = q.lessonFull;
+            document.getElementById('q-prompt').innerHTML = formatTextWithCode(q.prompt);
+
+            const selectedOptIdx = userAnswers[q.id];
+            const optionsList = document.getElementById('q-options-list');
+
+            optionsList.innerHTML = q.options.map((opt, idx) => {
+                const isSelected = selectedOptIdx === idx;
+                const cardClasses = isSelected
+                    ? 'option-card w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 bg-sky-50 border-sky-600 text-sky-950 shadow-sm cursor-pointer'
+                    : 'option-card w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 bg-white hover:bg-sky-50/50 border-slate-200 hover:border-sky-300 text-slate-800 cursor-pointer';
+                const badgeClasses = isSelected
+                    ? 'w-8 h-8 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 transition bg-sky-600 text-white'
+                    : 'w-8 h-8 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 transition bg-slate-100 text-slate-700';
+
+                return `
+                    <button type="button" onclick="selectOption(${idx})" ${isSubmitted ? 'disabled' : ''} class="${cardClasses}">
+                        <span class="${badgeClasses}">${OPTION_LABELS[idx]}</span>
+                        <span class="text-sm sm:text-base font-medium leading-relaxed pt-0.5">${formatTextWithCode(opt.text)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('btn-prev').disabled = currentIdx === 0;
+            document.getElementById('btn-next').disabled = currentIdx === questions.length - 1;
+        }
+
+        function selectOption(optIdx) {
+            if (isSubmitted) return;
+            const q = questions[currentIdx];
+            userAnswers[q.id] = optIdx;
+            renderCurrentQuestion();
+            renderNavGrid();
+        }
+
+        function prevQuestion() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                renderCurrentQuestion();
+                renderNavGrid();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                renderCurrentQuestion();
+                renderNavGrid();
+            }
+        }
+
+        function jumpToQuestion(idx) {
+            currentIdx = idx;
+            if (isSubmitted) {
+                const targetEl = document.getElementById(`review-card-${idx}`);
+                if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                renderCurrentQuestion();
+            }
+            renderNavGrid();
+        }
+
+        function renderNavGrid() {
+            const grid = document.getElementById('question-nav-grid');
+            const answeredCount = Object.keys(userAnswers).length;
+
+            document.getElementById('answered-progress-text').textContent = `Đã chọn: ${answeredCount}/${questions.length}`;
+            document.getElementById('progress-bar-fill').style.width = `${(answeredCount / questions.length) * 100}%`;
+
+            grid.innerHTML = questions.map((q, idx) => {
+                const isCurrent = idx === currentIdx && !isSubmitted;
+                const userOpt = userAnswers[q.id];
+                const hasAnswered = userOpt !== undefined;
+
+                let btnClass = 'h-10 rounded-xl font-mono font-extrabold text-xs sm:text-sm transition flex items-center justify-center border ';
+
+                if (isSubmitted) {
+                    const isCorrect = hasAnswered && q.options[userOpt].isCorrect;
+                    btnClass += isCorrect
+                        ? 'bg-emerald-500 border-emerald-600 text-white shadow-xs'
+                        : 'bg-rose-500 border-rose-600 text-white shadow-xs';
+                } else if (isCurrent) {
+                    btnClass += 'bg-sky-600 border-sky-700 text-white ring-2 ring-sky-300 shadow-sm';
+                } else if (hasAnswered) {
+                    btnClass += 'bg-teal-100 border-teal-400 text-teal-900 hover:bg-teal-200';
+                } else {
+                    btnClass += 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100';
+                }
+
+                return `<button type="button" onclick="jumpToQuestion(${idx})" class="${btnClass}">${idx + 1}</button>`;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 5. NỘP BÀI, CHẤM ĐIỂM & ĐỒNG BỘ VỀ GOOGLE SHEET (5 CỘT CHUẨN MẪU)
+        // =========================================================================
+        function handleSubmitClick() {
+            if (isSubmitted) return;
+            const answeredCount = Object.keys(userAnswers).length;
+            const unansweredCount = questions.length - answeredCount;
+
+            if (unansweredCount > 0) {
+                openConfirmModal({
+                    title: `Bạn còn ${unansweredCount} câu chưa chọn đáp án!`,
+                    body: `Bạn mới hoàn thành ${answeredCount}/${questions.length} câu. Sau khi nộp bài sẽ không thể sửa lại. Bạn có chắc chắn muốn nộp bài không?`,
+                    confirmText: 'Vẫn nộp bài',
+                    onConfirm: finalizeSubmission
+                });
+            } else {
+                openConfirmModal({
+                    title: 'Xác nhận nộp bài kiểm tra',
+                    body: 'Bạn đã chọn đủ 20/20 câu hỏi. Nhấn "Nộp bài ngay" để chấm điểm và gửi kết quả về Google Sheet của Giáo viên.',
+                    confirmText: 'Nộp bài ngay',
+                    onConfirm: finalizeSubmission
+                });
+            }
+        }
+
+        function finalizeSubmission() {
+            isSubmitted = true;
+            clearInterval(timerInterval);
+
+            const submitBtn = document.getElementById('btn-submit-quiz');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            // Chấm điểm tổng và phân tích theo bài học
+            let totalCorrect = 0;
+            const lessonStats = {
+                'Bài 16': { title: 'Bài 16: Ngôn ngữ bậc cao & Python', total: 0, correct: 0 },
+                'Bài 17': { title: 'Bài 17: Biến và lệnh gán', total: 0, correct: 0 },
+                'Bài 18': { title: 'Bài 18: Các lệnh vào ra đơn giản', total: 0, correct: 0 }
+            };
+
+            questions.forEach(q => {
+                if (lessonStats[q.lesson]) lessonStats[q.lesson].total++;
+                const userOpt = userAnswers[q.id];
+                const isCorrect = userOpt !== undefined && q.options[userOpt].isCorrect;
+                if (isCorrect) {
+                    totalCorrect++;
+                    if (lessonStats[q.lesson]) lessonStats[q.lesson].correct++;
+                }
+            });
+
+            const scoreNum = Number(((totalCorrect / questions.length) * 10).toFixed(1));
+            const scoreStr = scoreNum.toFixed(1);
+
+            let rankLabel = 'Chưa đạt';
+            let rankColor = 'bg-rose-100 text-rose-800';
+            if (scoreNum >= 9.0) {
+                rankLabel = 'Xuất sắc';
+                rankColor = 'bg-amber-300 text-slate-950';
+            } else if (scoreNum >= 8.0) {
+                rankLabel = 'Giỏi';
+                rankColor = 'bg-emerald-200 text-emerald-950';
+            } else if (scoreNum >= 6.5) {
+                rankLabel = 'Khá';
+                rankColor = 'bg-sky-200 text-sky-950';
+            } else if (scoreNum >= 5.0) {
+                rankLabel = 'Trung bình';
+                rankColor = 'bg-slate-200 text-slate-900';
+            }
+
+            // Cập nhật giao diện bảng điểm
+            document.getElementById('res-student-heading').textContent =
+                `Thí sinh: ${studentName} – Lớp ${studentClass}`;
+
+            const elapsedSecs = TOTAL_SECONDS - remainingSeconds;
+            const eMins = Math.floor(elapsedSecs / 60);
+            const eSecs = elapsedSecs % 60;
+            document.getElementById('res-time-taken').textContent =
+                `Thời gian làm bài: ${eMins} phút ${eSecs} giây • Nộp lúc ${new Date().toLocaleTimeString('vi-VN')}`;
+
+            document.getElementById('res-score-10').textContent = scoreStr;
+            document.getElementById('res-correct-count').textContent = `${totalCorrect}/${questions.length}`;
+            const rankBadge = document.getElementById('res-rank-badge');
+            rankBadge.textContent = rankLabel;
+            rankBadge.className = `px-2.5 py-0.5 rounded-lg font-extrabold text-xs ${rankColor}`;
+
+            // Chuẩn bị 5 cột khớp tuyệt đối file mẫu Google Sheet: STT | LỚP | SỐ CÂU ĐÚNG | ĐIỂM | XẾP HẠNG
+            const mergeName = getIncludeNameInClassOption();
+            const lopColumnValue = mergeName ? `${studentClass} - ${studentName}` : studentClass;
+            const soCauDungValue = `${totalCorrect}/${questions.length}`;
+
+            lastResultPayload = {
+                stt: 'Tự động (Hàng 3+)',
+                lop: lopColumnValue,
+                ho_ten: studentName,
+                lop_goc: studentClass,
+                so_cau_dung: soCauDungValue,
+                diem: scoreStr,
+                xep_hang: rankLabel
+            };
+
+            // Điền vào bảng xem trước 5 cột trên màn hình
+            document.getElementById('sheet-cell-stt').textContent = 'Auto';
+            document.getElementById('sheet-cell-lop').textContent = lopColumnValue;
+            document.getElementById('sheet-cell-socau').textContent = soCauDungValue;
+            document.getElementById('sheet-cell-diem').textContent = scoreStr;
+            document.getElementById('sheet-cell-xephang').textContent = rankLabel;
+
+            // Render thống kê từng bài học
+            const breakdownGrid = document.getElementById('lesson-breakdown-grid');
+            breakdownGrid.innerHTML = Object.keys(lessonStats).map(key => {
+                const st = lessonStats[key];
+                const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+                const isWeak = pct < 70;
+                return `
+                    <div class="p-4 rounded-2xl border ${isWeak ? 'bg-amber-50/70 border-amber-200' : 'bg-emerald-50/60 border-emerald-200'}">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="font-bold text-xs sm:text-sm text-slate-900">${st.title}</span>
+                            <span class="font-mono font-extrabold text-xs px-2 py-0.5 rounded-lg ${isWeak ? 'bg-amber-200 text-amber-950' : 'bg-emerald-200 text-emerald-950'}">
+                                ${st.correct}/${st.total} (${pct}%)
+                            </span>
+                        </div>
+                        <div class="w-full h-2 bg-white rounded-full overflow-hidden border border-slate-200">
+                            <div class="h-full ${isWeak ? 'bg-amber-500' : 'bg-emerald-500'}" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('result-summary-section').classList.remove('hidden');
+            document.getElementById('single-question-container').classList.add('hidden');
+            document.getElementById('all-questions-review-list').classList.remove('hidden');
+
+            renderAllQuestionsReview();
+            renderNavGrid();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Gửi dữ liệu về Google Sheet của Giáo viên
+            sendResultToGoogleSheet(lastResultPayload);
+        }
+
+        // Gửi kết quả về Google Apps Script bằng fetch no-cors + fallback GET an toàn
+        async function sendResultToGoogleSheet(payload) {
+            const statusEl = document.getElementById('sheet-sync-status');
+            const webhookUrl = getTeacherWebhookUrl();
+
+            if (!webhookUrl || !webhookUrl.startsWith('https://script.google.com/')) {
+                statusEl.className = 'text-xs font-semibold text-amber-700 mt-0.5';
+                statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Chưa gắn link Web App của Giáo viên. Hãy tải file .CSV hoặc cấu hình link ở góc trên.`;
+                return;
+            }
+
+            statusEl.className = 'text-xs font-semibold text-sky-700 mt-0.5';
+            statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang gửi dữ liệu về Google Sheet "KẾT QUẢ LÀM BÀI HỌC SINH"...`;
+
+            const queryParams = new URLSearchParams({
+                lop: payload.lop,
+                so_cau_dung: payload.so_cau_dung,
+                diem: payload.diem,
+                xep_hang: payload.xep_hang
+            });
+
+            try {
+                // Phương thức 1: POST no-cors kèm query string để Apps Script nhận qua cả postData lẫn e.parameter
+                await fetch(`${webhookUrl}?${queryParams.toString()}`, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+
+                statusEl.className = 'text-xs font-extrabold text-emerald-700 mt-0.5';
+                statusEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Đã gửi kết quả về Google Sheet của Giáo viên thành công!`;
+                showToast('Đã gửi kết quả về Google Sheet của Giáo viên!', 'success');
+            } catch (err) {
+                // Fallback: Gửi qua iframe ẩn bằng GET nếu trình duyệt chặn fetch
+                try {
+                    const iframe = document.getElementById('hidden-sheet-target');
+                    iframe.src = `${webhookUrl}?${queryParams.toString()}`;
+                    statusEl.className = 'text-xs font-extrabold text-emerald-700 mt-0.5';
+                    statusEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Đã gửi kết quả về Google Sheet của Giáo viên (qua kênh dự phòng)!`;
+                } catch (e2) {
+                    statusEl.className = 'text-xs font-bold text-rose-700 mt-0.5';
+                    statusEl.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Lỗi mạng khi gửi tự động. Hãy bấm "Gửi lại" hoặc "Tải file .CSV mẫu".`;
+                }
+            }
+        }
+
+        function retrySendToGoogleSheet() {
+            if (lastResultPayload) {
+                sendResultToGoogleSheet(lastResultPayload);
+            }
+        }
+
+        // Xuất file CSV khớp chính xác cấu trúc hàng 2 (STT, LỚP, SỐ CÂU ĐÚNG, ĐIỂM, XẾP HẠNG) và hàng 3 dữ liệu
+        function downloadCsv5Cols() {
+            if (!lastResultPayload) return;
+            const rows = [
+                ['KẾT QUẢ LÀM BÀI HỌC SINH', '', '', '', ''],
+                ['STT', 'LỚP', 'SỐ CÂU ĐÚNG', 'ĐIỂM', 'XẾP HẠNG'],
+                [1, lastResultPayload.lop, lastResultPayload.so_cau_dung, lastResultPayload.diem, lastResultPayload.xep_hang]
+            ];
+
+            const csvContent = '\uFEFF' + rows.map(r =>
+                r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+            ).join('\r\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Ket_Qua_Tin10_${studentClass}_${studentName.replace(/\s+/g, '_')}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Đã tải xuống file CSV chuẩn 5 cột mẫu!', 'success');
+        }
+
+        // =========================================================================
+        // 6. XEM LẠI CHI TIẾT SAU KHI NỘP BÀI
+        // =========================================================================
+        function setReviewFilter(filter) {
+            reviewFilter = filter;
+            document.getElementById('filter-all').className = filter === 'all'
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white'
+                : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+            document.getElementById('filter-wrong').className = filter === 'wrong'
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white'
+                : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200';
+            document.getElementById('filter-correct').className = filter === 'correct'
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white'
+                : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+            renderAllQuestionsReview();
+        }
+
+        function buildRationaleHtml(q, selectedOptIdx) {
+            const correctIdx = q.options.findIndex(o => o.isCorrect);
+            const isUserCorrect = selectedOptIdx === correctIdx;
+            const hasAnswered = selectedOptIdx !== undefined;
+
+            const headerHtml = !hasAnswered
+                ? `<div class="font-extrabold text-amber-800 flex items-center gap-2 mb-2"><i class="fa-solid fa-circle-exclamation text-amber-600"></i><span>Bạn bỏ trống câu này. Đáp án đúng là ${OPTION_LABELS[correctIdx]}.</span></div>`
+                : (isUserCorrect
+                    ? `<div class="font-extrabold text-emerald-800 flex items-center gap-2 mb-2"><i class="fa-solid fa-circle-check text-emerald-600"></i><span>Chính xác! Đáp án đúng là ${OPTION_LABELS[correctIdx]}.</span></div>`
+                    : `<div class="font-extrabold text-rose-800 flex items-center gap-2 mb-2"><i class="fa-solid fa-circle-xmark text-rose-600"></i><span>Chưa đúng! Bạn chọn ${OPTION_LABELS[selectedOptIdx]}, đáp án đúng là ${OPTION_LABELS[correctIdx]}.</span></div>`);
+
+            const correctReason = q.options[correctIdx].reason;
+            const wrapperColor = !hasAnswered
+                ? 'bg-amber-50/70 border-amber-200'
+                : (isUserCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200');
+
+            return `<div class="${wrapperColor} p-4 rounded-2xl border text-xs sm:text-sm">${headerHtml}<p class="text-slate-700 leading-relaxed">${formatTextWithCode(correctReason)}</p></div>`;
+        }
+
+        function renderAllQuestionsReview() {
+            const container = document.getElementById('all-questions-review-list');
+            const filtered = questions.map((q, idx) => ({ q, idx })).filter(({ q }) => {
+                const userOpt = userAnswers[q.id];
+                const isCorrect = userOpt !== undefined && q.options[userOpt].isCorrect;
+                if (reviewFilter === 'correct') return isCorrect;
+                if (reviewFilter === 'wrong') return !isCorrect;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-slate-500">
+                        <p class="text-sm font-semibold">Không có câu hỏi nào thuộc mục lọc này.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(({ q, idx }) => {
+                const userOpt = userAnswers[q.id];
+                const isCorrect = userOpt !== undefined && q.options[userOpt].isCorrect;
+
+                const optionsHtml = q.options.map((opt, oIdx) => {
+                    const isSelected = userOpt === oIdx;
+                    let cls = 'p-3.5 rounded-2xl border-2 flex items-start gap-3 text-sm ';
+                    let badge = 'w-7 h-7 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0 ';
+                    let icon = '';
+
+                    if (opt.isCorrect) {
+                        cls += 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold';
+                        badge += 'bg-emerald-600 text-white';
+                        icon = '<span class="ml-auto text-xs font-bold text-emerald-700 shrink-0 self-center">✓ Đáp án đúng</span>';
+                    } else if (isSelected) {
+                        cls += 'bg-rose-50 border-rose-500 text-rose-950';
+                        badge += 'bg-rose-600 text-white';
+                        icon = '<span class="ml-auto text-xs font-bold text-rose-700 shrink-0 self-center">✕ Bạn chọn</span>';
+                    } else {
+                        cls += 'bg-slate-50 border-slate-200 text-slate-600';
+                        badge += 'bg-slate-200 text-slate-700';
+                    }
+
+                    return `
+                        <div class="${cls}">
+                            <span class="${badge}">${OPTION_LABELS[oIdx]}</span>
+                            <span class="pt-0.5 leading-relaxed">${formatTextWithCode(opt.text)}</span>
+                            ${icon}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <article id="review-card-${idx}" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border ${isCorrect ? 'border-emerald-200' : 'border-rose-200'}">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-1 rounded-xl font-extrabold text-xs text-white ${isCorrect ? 'bg-emerald-600' : 'bg-rose-600'}">
+                                    Câu ${idx + 1}
+                                </span>
+                                <span class="px-2.5 py-1 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 font-bold text-xs">
+                                    ${q.lessonFull}
+                                </span>
+                            </div>
+                            <span class="text-xs font-extrabold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                                ${isCorrect ? '✓ Đúng (+0.5đ)' : (userOpt === undefined ? '⚠ Bỏ trống (0đ)' : '✕ Sai (0đ)')}
+                            </span>
+                        </div>
+                        <div class="mt-4 text-base font-bold text-slate-900 leading-relaxed">${formatTextWithCode(q.prompt)}</div>
+                        <div class="mt-4 space-y-2.5">${optionsHtml}</div>
+                        <div class="mt-4">${buildRationaleHtml(q, userOpt)}</div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 7. MODAL CẤU HÌNH GIÁO VIÊN & TIỆN ÍCH SAO CHÉP
+        // =========================================================================
+        function openTeacherConfigModal() {
+            document.getElementById('cfg-webhook-url').value = getTeacherWebhookUrl();
+            document.getElementById('cfg-include-name-in-class').checked = getIncludeNameInClassOption();
+            document.getElementById('teacher-config-modal').classList.remove('hidden');
+        }
+
+        function closeTeacherConfigModal() {
+            document.getElementById('teacher-config-modal').classList.add('hidden');
+        }
+
+        function saveTeacherConfig() {
+            const urlVal = document.getElementById('cfg-webhook-url').value.trim();
+            const mergeNameVal = document.getElementById('cfg-include-name-in-class').checked;
+
+            localStorage.setItem('tin10_teacher_webhook', urlVal);
+            localStorage.setItem('tin10_merge_name_in_class', String(mergeNameVal));
+            updateConfigIndicator();
+            closeTeacherConfigModal();
+            showToast('Đã lưu cấu hình kết nối Google Sheet!', 'success');
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (e) {
+                showToast('Không thể tự động sao chép, vui lòng bôi đen và nhấn Ctrl+C.', 'warning');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copyAppsScriptCode() {
+            const code = document.getElementById('apps-script-source').textContent;
+            copyTextToClipboard(code, 'Đã sao chép mã Google Apps Script!');
+        }
+
+        function copyStudentShareLink() {
+            const urlVal = document.getElementById('cfg-webhook-url').value.trim();
+            const mergeNameVal = document.getElementById('cfg-include-name-in-class').checked ? '1' : '0';
+            const baseUrl = window.location.href.split('?')[0];
+            const shareUrl = urlVal
+                ? `${baseUrl}?webhook=${encodeURIComponent(urlVal)}&mergeName=${mergeNameVal}`
+                : baseUrl;
+            copyTextToClipboard(shareUrl, 'Đã sao chép đường link làm bài gửi cho học sinh!');
+        }
+
+        // Modal xác nhận & Toast
+        let toastTimeout = null;
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = msg;
+            if (type === 'success') iconEl.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            else if (type === 'warning') iconEl.className = 'fa-solid fa-triangle-exclamation text-amber-400 text-lg';
+            else iconEl.className = 'fa-solid fa-circle-info text-sky-400 text-lg';
+
+            box.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => box.classList.add('hidden'), 3200);
+        }
+
+        function openConfirmModal({ title, body, confirmText, onConfirm }) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').textContent = body;
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            confirmBtn.textContent = confirmText || 'Đồng ý';
+            confirmBtn.onclick = () => {
+                closeModal();
+                if (onConfirm) onConfirm();
+            };
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // Phím tắt chuyển câu
+        document.addEventListener('keydown', (e) => {
+            if (isSubmitted || document.getElementById('exam-workspace').classList.contains('hidden')) return;
+            if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+            if (e.key === 'ArrowLeft') prevQuestion();
+            if (e.key === 'ArrowRight') nextQuestion();
+        });
+
+        // Khởi tạo khi mở trang
+        window.addEventListener('DOMContentLoaded', () => {
+            getTeacherWebhookUrl();
+            updateConfigIndicator();
+        });
+    </script>
+</body>
+</html>
